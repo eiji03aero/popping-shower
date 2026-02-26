@@ -10,9 +10,25 @@ import SwiftUI
 /// Popping Showerアプリのエントリーポイント
 @main
 struct PoppingShowerApp: App {
+    @State private var navigationPath = NavigationPath()
+
     var body: some Scene {
         WindowGroup {
-            ModeSelectView()
+            NavigationStack(path: $navigationPath) {
+                ModeSelectView()
+                    .navigationDestination(for: AppRoute.self) { route in
+                        switch route {
+                        case .colorNumberMode:
+                            ColorNumberModeView()
+                        case .patternMode:
+                            PatternModeView()
+                        case .musicMode:
+                            MusicModeView()
+                        case .result:
+                            ResultView()
+                        }
+                    }
+            }
         }
     }
 }

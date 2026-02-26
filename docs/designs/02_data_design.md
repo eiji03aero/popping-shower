@@ -61,8 +61,28 @@ interface StageResult {
 ```
 
 ### 6. ステージ定義（StageDefinition）
+
+**実装済み: Stage struct（色と数モード）**
+```swift
+struct Stage {
+  id: String                    // "color_1_1" 形式
+  world: Int
+  stageNumber: Int
+  mode: GameMode
+  title: String
+  targetColor: BubbleColor
+  targetCount: Int
+  availableColors: [BubbleColor]
+  totalBubbles: Int
+  timeLimit: Int?                // nil = 無制限
+  star2ScoreThreshold: Int
+  star3ScoreThreshold: Int
+}
+// レベル1: Stage.colorNumberLevel1Stages（5ステージ）
+```
+
 ```typescript
-// 色と数モード
+// 色と数モード（型定義参考）
 interface ColorNumberStage {
   id: string;
   level: number;                     // レベル (1-3)
@@ -235,4 +255,5 @@ interface DataVersion {
 ## 更新履歴
 | 日付 | 内容 | 担当 |
 |------|------|------|
+| 2026-02-28 | Stage/Bubble 実装に合わせ色と数モードのデータ構造を追記 | Claude |
 | YYYY-MM-DD | 初版作成 | - |

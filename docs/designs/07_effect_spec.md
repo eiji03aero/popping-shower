@@ -20,8 +20,13 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 ### 1. バブル破裂エフェクト
 
 #### 通常破裂（正解時）
+
+**実装済み（MVP版）**: BubbleView + GameConstants.bubblePopDuration
+- バブル本体: scale(1) → scale(0) + opacity(0)、200ms
+- 出現時: scale(0) → scale(1)、300ms（bubbleAppearDuration）
+
 ```
-名前: BubbleBurstEffect
+名前: BubbleBurstEffect（仕様・将来拡張用）
 トリガー: バブルタップ時
 
 アニメーション:
@@ -444,4 +449,5 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 ## 更新履歴
 | 日付 | 内容 | 担当 |
 |------|------|------|
+| 2026-02-28 | バブル破裂・出現アニメーションの実装パラメータを追記 | Claude |
 | YYYY-MM-DD | 初版作成 | - |

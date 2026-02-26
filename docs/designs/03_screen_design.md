@@ -29,6 +29,44 @@ Popping Showerの全画面のレイアウトと遷移を定義
 
 ---
 
+## 画面遷移設計
+
+### 遷移パターン（実装済み）
+
+```
+[モード選択画面]
+　├─ Push → [色と数モード画面]
+　├─ Push → [パターンモード画面]
+　├─ Push → [音階モード画面]
+　└─ Sheet → [設定画面]
+
+[色と数モード画面]（実装済み）
+　├─ ヘッダー（戻る、スコア）
+　├─ お題エリア（タイトル、目標色サンプル、カウンター）
+　├─ バブルゲームエリア（GeometryReader + ZStack）
+　└─ クリア時オーバーレイ（★表示、もどるボタン）
+
+[ゲーム画面]（他モードは後続タスク）
+　└─ Push → [結果画面]
+```
+
+### navigationTitle 設定
+| 画面 | navigationTitle | displayMode |
+|------|----------------|-------------|
+| ModeSelectView | ""（非表示） | - |
+| ColorNumberModeView | "色と数モード" | .inline |
+| PatternModeView | "パターンモード" | .inline |
+| MusicModeView | "音階モード" | .inline |
+| SettingsView | "設定" | .inline |
+| ResultView | （後続タスクで設定） | - |
+
+### 設定画面の遷移
+- 設定画面はモーダル（Sheet）として表示する
+- Sheet内に独立したNavigationStackを配置（iOS標準パターン）
+- 「完了」ボタンで閉じる（dismiss）
+
+---
+
 ## 1. スプラッシュ画面
 
 ### レイアウト
@@ -266,4 +304,6 @@ Popping Showerの全画面のレイアウトと遷移を定義
 ## 更新履歴
 | 日付 | 内容 | 担当 |
 |------|------|------|
+| 2026-02-28 | 色と数モード画面の実装詳細を追記（ColorNumberModeView） | Claude |
+| 2026-02-28 | 画面遷移設計を追記（NavigationStack、遷移パターン、navigationTitle設定） | Claude |
 | YYYY-MM-DD | 初版作成 | - |

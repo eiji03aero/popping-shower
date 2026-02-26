@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(claude code plan \"\n# タスク: 開発環境のセットアップ\n\n## 背景情報\n- プロジェクト: Popping Shower（幼児向けバブルゲーム・iPhone向け）\n- 技術スタック: Swift/SwiftUI + SpriteKit（既に決定済み）\n- 開発環境: Mac + Xcode 15以上\n- ユーザー: 両方未経験だがゲーム開発を学びたい\n- 技術設計書: /Users/eijiosakabe/Projects/popping-shower/docs/01_technical_design.md\n\n## 目標\n開発を開始できる状態に環境を整える\n\n## 必要な情報\n1. Xcodeが既にインストールされているか\n2. Xcodeのバージョン（Xcode 15以上必要）\n3. Command Line Toolsのインストール状況\n4. Gitのインストール状況\n5. その他必要なツール（画像編集ツールなど）\n\n## 作業計画に含めるべき内容\n1. 環境チェック手順（Xcodeバージョン確認など）\n2. 不足しているツールのインストール手順\n3. 開発に必要な追加ツールの提案\n4. 更新すべきドキュメント（docs/01_technical_design.md）\n5. ユーザーに確認すべき質問事項\n\n## 期待する出力\n- 現状確認用のコマンドリスト\n- インストール・セットアップ手順\n- ユーザーへの質問リスト\n- 更新すべきドキュメント箇所\n- TODO.mdへの記載内容（詳細計画）\n\")",
+      "Bash(ls:*)",
+      "Bash(git -C /Users/eijiosakabe/Projects/popping-shower status)",
+      "Bash(tree:*)",
+      "Bash(cat:*)",
+      "Bash(git config:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(xcodebuild -version:*)",
+      "Bash(xcodebuild -scheme PoppingShower -destination 'platform=iOS Simulator,name=iPhone 16' build)",
+      "Bash(xcrun simctl list devices available)",
+      "Bash(xcodebuild -scheme PoppingShower -destination 'platform=iOS Simulator,name=iPhone 16e' build)",
+      "Bash(grep -r \"task_backlog\\\\|task_wip\\\\|task_archive\\\\|task-complete\\\\|task-start\\\\|task-run\" /Users/eijiosakabe/Projects/popping-shower/*.md)",
+      "Bash(git mv docs/01_technical_design.md docs/designs/01_technical_design.md)",
+      "Bash(git mv docs/02_data_design.md docs/designs/02_data_design.md)",
+      "Bash(git mv docs/03_screen_design.md docs/designs/03_screen_design.md)",
+      "Bash(git mv docs/04_ui_ux_guideline.md docs/designs/04_ui_ux_guideline.md)",
+      "Bash(git mv docs/05_game_design.md docs/designs/05_game_design.md)",
+      "Bash(git mv docs/06_sound_spec.md docs/designs/06_sound_spec.md)",
+      "Bash(git mv docs/07_effect_spec.md docs/designs/07_effect_spec.md)",
+      "Bash(git mv docs/08_stage_level_design.md docs/designs/08_stage_level_design.md)",
+      "Bash(git mv docs/09_test_spec.md docs/designs/09_test_spec.md)",
+      "Bash(git mv task_backlog.md docs/tasks/backlog.md)",
+      "Bash(git mv task_wip_template.md docs/tasks/wip_template.md)",
+      "Bash(git rm task_archive.md)",
+      "Bash(git rm -f task_archive.md)"
+    ]
+  }
+}

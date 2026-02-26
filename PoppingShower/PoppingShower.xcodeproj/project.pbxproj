@@ -28,6 +28,8 @@
 		8162572A2F4F525F002B2283 /* PoppingShowerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoppingShowerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		816257342F4F525F002B2283 /* PoppingShowerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoppingShowerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8162574A2F4F5334002B2283 /* PoppingShower.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = PoppingShower.xcodeproj; sourceTree = "<group>"; };
+		81A14CF52F5316240099C1CD /* PoppingShower.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = PoppingShower.xcodeproj; sourceTree = "<group>"; };
+		81A48FFB2F5267E10005552D /* PoppingShower.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = PoppingShower.xcodeproj; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -94,6 +96,20 @@
 			sourceTree = "<group>";
 		};
 		8162574C2F4F5334002B2283 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		81A14CF62F5316240099C1CD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		81A48FFC2F5267E10005552D /* Products */ = {
 			isa = PBXGroup;
 			children = (
 			);
@@ -207,6 +223,14 @@
 			productRefGroup = 8162571C2F4F525D002B2283 /* Products */;
 			projectDirPath = "";
 			projectReferences = (
+				{
+					ProductGroup = 81A48FFC2F5267E10005552D /* Products */;
+					ProjectRef = 81A48FFB2F5267E10005552D /* PoppingShower.xcodeproj */;
+				},
+				{
+					ProductGroup = 81A14CF62F5316240099C1CD /* Products */;
+					ProjectRef = 81A14CF52F5316240099C1CD /* PoppingShower.xcodeproj */;
+				},
 				{
 					ProductGroup = 8162574C2F4F5334002B2283 /* Products */;
 					ProjectRef = 8162574A2F4F5334002B2283 /* PoppingShower.xcodeproj */;

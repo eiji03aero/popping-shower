@@ -1,14 +1,25 @@
 import SwiftUI
 
 /// 設定画面
-/// 写真登録、音量調整、データリセットなどの設定を行うビュー
+/// Sheet（モーダル）として表示される
 struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        Text("Settings View")
-        // TODO: 写真登録UIの実装
-        // TODO: 音量調整スライダーの実装
-        // TODO: データリセットボタンの実装
-        // TODO: 難易度設定UIの実装（オプション）
+        NavigationStack {
+            Text("Settings View")
+                .navigationTitle("設定")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button("完了") {
+                            dismiss()
+                        }
+                    }
+                }
+            // TODO: 写真登録UIを実装
+            // TODO: 音量調整スライダーを実装
+        }
     }
 }
 

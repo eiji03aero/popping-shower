@@ -73,7 +73,8 @@ Popping Showerの技術的な設計方針と実装詳細をまとめたドキュ
 PoppingShower/
 ├── PoppingShower/           # メインプロジェクト
 │   ├── App/                 # [✅] アプリエントリーポイント
-│   │   └── PoppingShowerApp.swift       # [✅] 実装済み（ModeSelectViewを表示）
+│   │   ├── PoppingShowerApp.swift       # [✅] 実装済み（NavigationStack + ModeSelectView）
+│   │   └── AppRoute.swift               # [✅] 実装済み（型安全ルーティング enum）
 │   ├── Views/               # [✅] ビュー（画面）
 │   │   ├── ModeSelectView.swift         # [✅] プレースホルダー作成済み
 │   │   ├── ColorNumberModeView.swift    # [✅] プレースホルダー作成済み
@@ -138,14 +139,72 @@ PoppingShower/
 - [x] **ローカルストレージ**: UserDefaults + FileManager（標準） - 設定・写真データの保存
 - [x] **画像処理**: PhotosKit（標準） - カメラロール連携
 - [x] **アニメーション**: SwiftUI Animation + CoreAnimation（標準）
+- [x] **パーティクルエフェクト**: SpriteKit SKEmitterNode（標準） - キラキラエフェクト
+  - Xcode標準のパーティクルエディタを使用
+  - 高性能なパーティクルエフェクトが作成可能
+- [x] **テストフレームワーク**: Swift Testing（Apple公式、Xcode 26.2対応）
+  - 従来のXCTestと併用可能
+  - `@Test`アノテーションで現代的な構文
+  - `#expect`でより読みやすいアサーション
+  - 並列実行対応でテストが高速化
+  - UI/パフォーマンステストは引き続きXCTestを使用
 
-### オプショナルライブラリ
-- [ ] **パーティクルエフェクト**: SpriteKitのSKEmitterNode（標準） - キラキラエフェクト
-- [x] **テストフレームワーク**: XCTest（標準）
+### MVP開発でのライブラリ方針（2026-02-26決定）
+- **サードパーティライブラリ**: 一切導入しない
+- **理由**:
+  - Apple標準フレームワークで全機能が実装可能
+  - 依存関係ゼロでメンテナンス性が最高
+  - ビルド時間が短縮
+  - App Storeレビューがスムーズ
+  - 幼児向けシンプルなバブルゲームには標準機能で十分
+- **アクセシビリティ**: VoiceOver対応は実装しない（ユーザー判断）
+
+### フェーズ2以降で検討すべきライブラリ
+必要性が明確になってから段階的に追加を検討する：
+
+1. **DebugSwift**
+   - 用途: 開発効率化（パフォーマンス監視、メモリリーク検出）
+   - SPM対応: ✅
+   - URL: `https://github.com/DebugSwift/DebugSwift.git`
+   - 検討タイミング: パフォーマンス問題が発生した場合
+
+2. **Pow（アニメーションライブラリ）**
+   - 用途: SwiftUI Transitionの拡張
+   - SPM対応: ✅
+   - URL: `https://movingparts.io/pow`
+   - 検討タイミング: フェーズ2でより豪華なエフェクトが必要になった場合
 
 ### 依存関係管理
 - **パッケージマネージャー**: Swift Package Manager（標準）
-- **外部依存**: 最小限（ほぼ標準ライブラリのみ）
+- **外部依存**: **ゼロ（MVP開発）**
+- **管理方針**: 必要に応じて段階的に追加
+
+---
+
+## ナビゲーション設計
+
+### 採用方式
+- NavigationStack + NavigationPath（iOS 16+）
+- AppRoute enum（Hashable準拠）で型安全ルーティングを実現
+
+### ルート定義（AppRoute.swift）
+```swift
+enum AppRoute: Hashable {
+    case colorNumberMode   // 色と数モード
+    case patternMode       // パターン認識モード
+    case musicMode         // 音階バブルモード
+    case result            // 結果画面
+}
+```
+
+### 画面遷移パターン
+| 遷移元 | 遷移先 | 方式 |
+|--------|--------|------|
+| ModeSelectView | ColorNumberModeView | Push（NavigationLink） |
+| ModeSelectView | PatternModeView | Push（NavigationLink） |
+| ModeSelectView | MusicModeView | Push（NavigationLink） |
+| ModeSelectView | SettingsView | Sheet（モーダル） |
+| ゲーム画面 | ResultView | Push（後続タスクで実装） |
 
 ---
 
@@ -202,8 +261,8 @@ PoppingShower/
 ## 開発環境
 
 ### 実際の開発環境（確定版）
-- [x] **IDE**: Xcode 15.4
-- [x] **Swift**: 5.10
+- [x] **IDE**: Xcode 26.2 (Build 17C52)
+- [x] **Swift**: 6.x（Swift Testing対応）
 - [x] **macOS**: 15.1.1 (Sequoia)
 - [x] **Git**: 2.52.0
 - [x] **Command Line Tools**: インストール済み
@@ -211,6 +270,7 @@ PoppingShower/
 - [x] **ビルドツール**: Xcode Build System（標準）
 - [x] **デバッグツール**: Xcode Debugger、Instruments（標準）
 - [x] **プレビュー**: Xcode Previews（リアルタイムプレビュー）
+- [x] **テスト**: Swift Testing + XCTest（並行利用）
 
 ### プロジェクト構成
 - **プロジェクト名**: PoppingShower
@@ -234,6 +294,40 @@ PoppingShower/
 
 ---
 
+## バージョン管理
+
+### Git設定
+- [x] **リポジトリ**: Git（ローカル）
+- [x] **初回コミット**: 2026-02-26 (コミットハッシュ: fb09f44)
+- [x] **ブランチ**: main
+- [ ] **リモートURL**: 未設定（将来的にGitHub等を検討）
+
+### ブランチ運用
+- **メインブランチ**: `main`
+  - リリース可能な状態を維持
+  - 全ての開発作業を直接コミット
+- **運用方針**: シンプル戦略
+  - 個人開発のため、複雑なブランチ戦略は使用しない
+  - 必要に応じて将来的に`feature/*`ブランチを導入可能
+
+### .gitignore設定
+- [x] Xcodeビルド成果物: `build/`, `DerivedData/`, `*.ipa`等
+- [x] ユーザー固有ファイル: `xcuserdata/`, `*.xcuserstate`
+- [x] 依存関係: `Pods/`, `.swiftpm/`, `.build/`
+- [x] システムファイル: `.DS_Store`
+- [x] IDEファイル: `.vscode/`, `.idea/`
+
+### コミット状況
+- [x] **初回コミット完了**: 2026-02-26
+  - 51ファイル、6880行追加
+  - Xcodeプロジェクト本体（PoppingShower/）
+  - プロジェクトドキュメント（CLAUDE.md, GAME_SPEC.md）
+  - 設計ドキュメント（docs/）
+  - タスク管理ファイル（task_backlog.md, task_archive.md, task_wip_template.md）
+  - .gitignore設定
+
+---
+
 ## 更新履歴
 | 日付 | 内容 | 担当 |
 |------|------|------|
@@ -241,3 +335,6 @@ PoppingShower/
 | 2026-02-24 | 技術スタック決定（Swift/SwiftUI選定）、ライブラリ・開発環境の確定 | ずんだもん |
 | 2026-02-26 | 開発環境セットアップ完了、実際の環境情報を記録、Xcodeプロジェクト作成完了 | ずんだもん |
 | 2026-02-26 | MVVMディレクトリ構成の実装完了、プレースホルダーファイル22個作成、ビルド確認完了 | ずんだもん |
+| 2026-02-26 | バージョン管理設定完了、初回コミット実行（fb09f44）、Git設定・ブランチ運用を記録 | ずんだもん |
+| 2026-02-26 | ライブラリ・依存関係調査完了、MVP開発方針決定（サードパーティライブラリゼロ）、Swift Testing採用決定、Xcode 26.2判明 | ずんだもん |
+| 2026-02-28 | ナビゲーション設計を追記（NavigationStack、AppRoute、画面遷移パターン） | Claude |
