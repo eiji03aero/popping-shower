@@ -109,19 +109,59 @@ Popping Showerのビジュアルデザインとユーザー体験の統一基準
 
 ## アイコンデザイン
 
+### アプリアイコン（AppIcon）
+
+**デザイン確定（2026-03-02）**
+
+| バリエーション | ファイル名 | デザイン | 背景 |
+|---|---|---|---|
+| 通常版 | AppIcon.png | 水色→青の放射グラデーション + シャボン玉3つ | #6BCDFF → #6B8FFF |
+| ダークモード版 | AppIcon-Dark.png | 濃紺単色 + シャボン玉3つ | #1A2A4A |
+| ティンテッド版 | AppIcon-Tinted.png | グレースケール版 | グレー |
+
+- サイズ: 1024x1024px
+- 角丸: 230px radius
+- シャボン玉: 大(r=140)・中(r=90)・小(r=60) の3つ
+- 生成スクリプト: `tools/generate_icons.py`（Python標準ライブラリのみ、PIL不使用）
+
+### ゲームモードアイコン（SVG）
+
+| モード | ファイル名 | アセット名 | デザイン |
+|---|---|---|---|
+| 色と数 | mode_color_number.svg | ModeColorNumber | 黄背景 + 赤青緑バブル+数字1 2 3 |
+| パターン | mode_pattern.svg | ModePattern | 水色背景 + 紫・ピンク・白の菱形3つ |
+| 音階 | mode_music.svg | ModeMusic | 青背景 + シャボン玉 + 音符♪ |
+
+- viewBox: 0 0 120 120
+- 配置: `Assets.xcassets/Mode〇〇.imageset/`
+- SwiftUI での使用: `Image("ModeColorNumber")` など
+- GameMode.swift の `iconName` プロパティで参照
+
+### アプリ内ロゴ
+
+| ファイル名 | アセット名 | サイズ |
+|---|---|---|
+| logo_popping_shower.svg | LogoPoppingShower | 400x200 |
+
+- 「Popping」: 水色(#6BCDFF)、font-size=52、太字
+- 「Shower」: 青(#6B8FFF)、font-size=52、太字
+- 背景: 透明
+- 装飾: シャボン玉6個（各色）
+- 配置: `Assets.xcassets/LogoPoppingShower.imageset/`
+
 ### スタイル
 - **形状**: 丸みを帯びた柔らかいデザイン
 - **線の太さ**: 3pt
-- **カラー**: プライマリカラーまたは単色
+- **カラー**: ソフトビビッド配色に準拠
 
-### 必要なアイコン
-- [ ] 色と数モードアイコン（カラフルな数字）
-- [ ] パターンモードアイコン（連なる図形）
-- [ ] 音階モードアイコン（音符）
-- [ ] 設定アイコン（歯車）
-- [ ] ポーズアイコン（二本線）
-- [ ] リプレイアイコン（円形矢印）
-- [ ] 戻るアイコン（左矢印）
+### 必要なアイコン（SF Symbols 使用）
+- [x] 色と数モードアイコン（ModeColorNumber.svg）
+- [x] パターンモードアイコン（ModePattern.svg）
+- [x] 音階モードアイコン（ModeMusic.svg）
+- [ ] 設定アイコン（歯車）← SF Symbols: `gear`
+- [ ] ポーズアイコン（二本線）← SF Symbols: `pause.fill`
+- [ ] リプレイアイコン（円形矢印）← SF Symbols: `arrow.clockwise`
+- [ ] 戻るアイコン（左矢印）← SF Symbols: `chevron.left`
 
 ---
 
@@ -163,27 +203,105 @@ Popping Showerのビジュアルデザインとユーザー体験の統一基準
 
 ### 基本形状
 - **形**: 完全な円
-- **サイズ**: 60〜80pt（直径）
-- **グラデーション**: 上部明るめ、下部少し暗め（立体感）
+- **質感**: ZStackレイヤー構成でガラス球表現（SwiftUI原生）
 
-### バブルの状態
-```
-通常時:
-- 不透明度: 0.9
-- 影: 0 2pt 4pt rgba(0,0,0,0.1)
-- ふわふわアニメーション（オプション）
+### ZStackレイヤー構成（下から上へ）
 
-タップ時:
-- 破裂エフェクト
-- パーティクル飛散
-- 音再生
-```
+| レイヤー | 役割 | 仕様 |
+|--------|------|------|
+| Layer 1 | ベースグラデーション | RadialGradient（center: UnitPoint(x:0.5, y:0.35)、バブル色 opacity 0.95→0.80） |
+| Layer 2 | 上部ハイライト | 楕円 幅×0.50 高さ×0.30、白グラデーション opacity 0.70→0、blendMode: .screen |
+| Layer 3 | 下部反射光 | 楕円 幅×0.35 高さ×0.18、白グラデーション opacity 0.30→0、blendMode: .screen |
+| Layer 4 | 外縁リム光 | strokeBorder 1.5pt、白→白(10%) LinearGradient、blendMode: .screen |
+| 影 | 浮遊感 | shadow color: バブル色 opacity 0.25、radius: 6、x: 0、y: 3 |
+
+### サイズ仕様
+
+| 項目 | 値 |
+|------|-----|
+| 基本直径 | 80pt |
+| 変動幅 | ±8pt |
+| 最小直径 | 72pt |
+| 最大直径 | 88pt |
+| タップ領域 | バブルそのもの（Apple HIG 44pt最小を超過） |
+
+### バブルの状態別ビジュアル
+
+- **通常時（visible）**: 全レイヤー表示、ふわふわアニメーション実行中、shadow あり
+- **タップ正解時（popping）**: バブル本体が膨らんで消える（詳細は07_effect_spec.md）
+- **タップ不正解時（visible のまま）**: 揺れアニメーション（詳細は07_effect_spec.md）
 
 ### バブルバリエーション
-- 基本バブル（単色）
-- 数字入りバブル
-- 音符入りバブル
-- キラキラバブル（特別）
+- 基本バブル（単色）: 上記ZStackレイヤー仕様
+- 数字入りバブル: 基本バブル + 中央に数字テキスト（HiraginoSans-W6、白）
+- 音符入りバブル: 基本バブル + 中央に音符アイコン（SF Symbol）
+
+### 認識性チェックリスト
+- [x] 8色が背景（#F5F8FA）に対して明確に区別できる
+- [x] ハイライト・影追加後も色識別が維持される
+- [x] 3〜5歳の子どもがバブルと認識できる「丸くて光った」形状
+- [x] ハイライトの位置が「上から光が当たっている」と感じられる
+- [x] 影でバブルが「浮いている」感を演出できている
+- [x] 72〜88ptのサイズがタップしやすい
+- [x] バブル同士の間隔（最低20pt）が確保されている
+
+### SwiftUIコードモック（設計指針）
+
+```swift
+// BubbleView の改善後の構造（設計メモ）
+var body: some View {
+    ZStack {
+        // Layer 1: ベースグラデーション
+        Circle()
+            .fill(RadialGradient(
+                colors: [
+                    bubble.color.color.opacity(0.95),
+                    bubble.color.color.opacity(0.80)
+                ],
+                center: UnitPoint(x: 0.5, y: 0.35),
+                startRadius: 0,
+                endRadius: bubble.size / 2
+            ))
+
+        // Layer 2: 上部ハイライト
+        Ellipse()
+            .fill(RadialGradient(
+                colors: [.white.opacity(0.70), .white.opacity(0)],
+                center: .center,
+                startRadius: 0,
+                endRadius: bubble.size * 0.25
+            ))
+            .frame(width: bubble.size * 0.50, height: bubble.size * 0.30)
+            .offset(x: -bubble.size * 0.10, y: -bubble.size * 0.22)
+            .blendMode(.screen)
+
+        // Layer 3: 下部反射光
+        Ellipse()
+            .fill(RadialGradient(
+                colors: [.white.opacity(0.30), .white.opacity(0)],
+                center: .center,
+                startRadius: 0,
+                endRadius: bubble.size * 0.18
+            ))
+            .frame(width: bubble.size * 0.35, height: bubble.size * 0.18)
+            .offset(y: bubble.size * 0.26)
+            .blendMode(.screen)
+
+        // Layer 4: 外縁リム光
+        Circle()
+            .strokeBorder(
+                LinearGradient(
+                    colors: [.white.opacity(0.50), .white.opacity(0.10)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: 1.5
+            )
+    }
+    .frame(width: bubble.size, height: bubble.size)
+    .shadow(color: bubble.color.color.opacity(0.25), radius: 6, x: 0, y: 3)
+}
+```
 
 ---
 
@@ -345,6 +463,8 @@ rotation: ランダム回転
 ## 更新履歴
 | 日付 | 内容 | 担当 |
 |------|------|------|
+| 2026-03-02 | アイコンデザイン確定: AppIcon（3バリエーション）、ゲームモードSVGアイコン3種、ロゴSVG | Claude |
+| 2026-03-02 | バブルデザイン仕様（ZStackレイヤー構成・サイズ・認識性チェックリスト）を追加 | Claude |
 | 2026-02-28 | タイポグラフィセクションをHiragino Sans確定値で更新、Typography.swift実装ファイルを記載 | Claude |
 | 2026-02-26 | カラーパレットをソフトビビッド配色に確定（8色）、配色方針・選定理由を追記 | Claude |
 | YYYY-MM-DD | 初版作成 | - |

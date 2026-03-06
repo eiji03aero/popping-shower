@@ -33,4 +33,13 @@ enum GameMode: String, Codable, CaseIterable {
         case .music: return "🎵"
         }
     }
+
+    /// モードのアイコン名（Assets.xcassetsのimageset名）
+    var iconName: String {
+        switch self {
+        case .colorNumber: return "ModeColorNumber"
+        case .pattern: return "ModePattern"
+        case .music: return "ModeMusic"
+        }
+    }
 }

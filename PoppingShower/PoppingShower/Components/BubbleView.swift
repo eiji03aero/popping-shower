@@ -5,36 +5,45 @@ import SwiftUI
 struct BubbleView: View {
     let bubble: Bubble
     let onTap: () -> Void
+    var label: String? = nil
 
     @State private var appeared = false
 
     var body: some View {
-        Circle()
-            .fill(
-                RadialGradient(
-                    colors: [
-                        bubble.color.color.opacity(1.0),
-                        bubble.color.color.opacity(0.85)
-                    ],
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: bubble.size / 2
+        ZStack {
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [
+                            bubble.color.color.opacity(1.0),
+                            bubble.color.color.opacity(0.85)
+                        ],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: bubble.size / 2
+                    )
                 )
-            )
-            .frame(width: bubble.size, height: bubble.size)
-            .scaleEffect(displayScale)
-            .opacity(displayOpacity)
-            .position(bubble.position)
-            .onTapGesture {
-                if bubble.state == .visible {
-                    onTap()
-                }
+                .frame(width: bubble.size, height: bubble.size)
+
+            if let label = label {
+                Text(label)
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundColor(.white)
             }
-            .onAppear {
-                withAnimation(.easeOut(duration: GameConstants.bubbleAppearDuration)) {
-                    appeared = true
-                }
+        }
+        .scaleEffect(displayScale)
+        .opacity(displayOpacity)
+        .position(bubble.position)
+        .onTapGesture {
+            if bubble.state == .visible {
+                onTap()
             }
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: GameConstants.bubbleAppearDuration)) {
+                appeared = true
+            }
+        }
     }
 
     private var displayScale: CGFloat {

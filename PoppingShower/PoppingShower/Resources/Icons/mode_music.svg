@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- 背景 -->
+  <rect width="120" height="120" rx="20" ry="20" fill="#6B8FFF"/>
+
+  <!-- 大きなシャボン玉（白半透明） -->
+  <circle cx="60" cy="55" r="32" fill="rgba(255,255,255,0.3)" stroke="white" stroke-width="2"/>
+
+  <!-- 玉の中の音符 -->
+  <text x="60" y="63" font-size="36" text-anchor="middle" fill="white">♪</text>
+
+  <!-- 小さな音符（右上） -->
+  <text x="88" y="30" font-size="20" text-anchor="middle" fill="rgba(255,255,255,0.8)">♩</text>
+</svg>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- 背景 -->
+  <rect width="120" height="120" rx="20" ry="20" fill="#6BCDFF"/>
+
+  <!-- 矢印（上部） -->
+  <text x="60" y="32" font-size="24" text-anchor="middle" fill="#FFFFFF">→</text>
+
+  <!-- 菱形（左）：紫 -->
+  <polygon points="25,51 34,60 25,69 16,60" fill="#B86BFF"/>
+
+  <!-- 菱形（中央）：ピンク -->
+  <polygon points="60,51 69,60 60,69 51,60" fill="#FF6BC2"/>
+
+  <!-- 菱形（右）：白 -->
+  <polygon points="95,51 104,60 95,69 86,60" fill="#FFFFFF"/>
+
+  <!-- 「？」（下部） -->
+  <text x="60" y="98" font-size="22" text-anchor="middle" fill="#FFFFFF">？</text>
+</svg>

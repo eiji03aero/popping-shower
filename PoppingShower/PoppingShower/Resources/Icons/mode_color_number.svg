@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- 背景 -->
+  <rect width="120" height="120" rx="20" ry="20" fill="#FFE66B"/>
+
+  <!-- 赤バブル（左上）：数字1 -->
+  <circle cx="35" cy="45" r="20" fill="#FF6B7A"/>
+  <text x="35" y="45" font-family="Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="white">1</text>
+
+  <!-- 青バブル（右上）：数字2 -->
+  <circle cx="85" cy="45" r="20" fill="#6B8FFF"/>
+  <text x="85" y="45" font-family="Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="white">2</text>
+
+  <!-- 緑バブル（下中央）：数字3 -->
+  <circle cx="60" cy="80" r="20" fill="#6BD98B"/>
+  <text x="60" y="80" font-family="Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="white">3</text>
+</svg>

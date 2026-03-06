@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200">
+  <!-- シャボン玉装飾 -->
+
+  <!-- 左上の小玉 -->
+  <circle cx="30" cy="30" r="14" fill="rgba(107,205,255,0.5)" stroke="#6BCDFF" stroke-width="2"/>
+  <circle cx="24" cy="24" r="4" fill="rgba(255,255,255,0.7)"/>
+
+  <!-- 右上の玉 -->
+  <circle cx="370" cy="25" r="18" fill="rgba(107,143,255,0.4)" stroke="#6B8FFF" stroke-width="2"/>
+  <circle cx="362" cy="18" r="5" fill="rgba(255,255,255,0.7)"/>
+
+  <!-- 左中の玉 -->
+  <circle cx="18" cy="110" r="10" fill="rgba(255,107,194,0.5)" stroke="#FF6BC2" stroke-width="1.5"/>
+  <circle cx="13" cy="105" r="3" fill="rgba(255,255,255,0.7)"/>
+
+  <!-- 右中の玉 -->
+  <circle cx="382" cy="105" r="12" fill="rgba(107,217,139,0.5)" stroke="#6BD98B" stroke-width="1.5"/>
+  <circle cx="375" cy="98" r="3.5" fill="rgba(255,255,255,0.7)"/>
+
+  <!-- 左下の玉 -->
+  <circle cx="40" cy="175" r="16" fill="rgba(184,107,255,0.4)" stroke="#B86BFF" stroke-width="2"/>
+  <circle cx="32" cy="167" r="4.5" fill="rgba(255,255,255,0.7)"/>
+
+  <!-- 右下の玉 -->
+  <circle cx="360" cy="180" r="20" fill="rgba(255,171,107,0.4)" stroke="#FFAB6B" stroke-width="2"/>
+  <circle cx="350" cy="170" r="5.5" fill="rgba(255,255,255,0.7)"/>
+
+  <!-- タイトルテキスト -->
+  <text x="200" y="80" font-family="Hiragino Sans, Arial Rounded MT Bold, Arial, sans-serif"
+        font-size="52" font-weight="bold" text-anchor="middle" fill="#6BCDFF">Popping</text>
+  <text x="200" y="145" font-family="Hiragino Sans, Arial Rounded MT Bold, Arial, sans-serif"
+        font-size="52" font-weight="bold" text-anchor="middle" fill="#6B8FFF">Shower</text>
+</svg>

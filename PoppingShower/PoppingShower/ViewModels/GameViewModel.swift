@@ -21,7 +21,8 @@ final class GameViewModel: ObservableObject {
     @Published private(set) var finalStars: Int = 0
 
     // MARK: - Dependencies
-    private let stage: Stage
+    private var stage: Stage
+    private let audioService: AudioService
     private let bubbleGenerator = BubbleGenerator()
     private let collisionDetector = CollisionDetector()
     private let scoreCalculator = ScoreCalculator()
@@ -32,9 +33,29 @@ final class GameViewModel: ObservableObject {
     var targetCount: Int { stage.targetCount }
     var targetColor: BubbleColor { stage.targetColor }
     var stageTitle: String { stage.title }
+    var currentStage: Stage { stage }
 
-    init(stage: Stage) {
+    init(stage: Stage, audioService: AudioService = .shared) {
         self.stage = stage
+        self.audioService = audioService
+    }
+
+    /// ゲームをリセットして再開できる状態にする
+    func resetGame() {
+        gameState = .playing
+        bubbles = []
+        score = 0
+        correctCount = 0
+        missCount = 0
+        feedbackMessage = nil
+        finalStars = 0
+        gameBounds = .zero
+    }
+
+    /// 新しいステージを読み込んでゲームをリセットする
+    func loadStage(_ newStage: Stage) {
+        stage = newStage
+        resetGame()
     }
 
     /// ゲームエリアのサイズを設定し、バブルを生成する
@@ -56,6 +77,7 @@ final class GameViewModel: ObservableObject {
             processCorrectTap(bubble: bubble)
         } else {
             // 不正解（割れない、フィードバックのみ）
+            audioService.playSound(named: SoundFiles.bubblePopWrong)
             missCount += 1
             showFeedback("ちがうよ、\(stage.targetColor.displayName)をさがしてね")
         }
@@ -63,6 +85,7 @@ final class GameViewModel: ObservableObject {
 
     private func processCorrectTap(bubble: Bubble) {
         guard let index = bubbles.firstIndex(where: { $0.id == bubble.id }) else { return }
+        audioService.playSound(named: SoundFiles.bubblePopCorrect)
         withAnimation(.easeOut(duration: GameConstants.bubblePopDuration)) {
             bubbles[index].state = .popping
         }
@@ -91,10 +114,10 @@ final class GameViewModel: ObservableObject {
     private func checkCompletion() {
         if correctCount >= stage.targetCount {
             gameState = .completed
+            audioService.playSound(named: SoundFiles.applause)
             finalStars = scoreCalculator.calculateStars(
                 score: score,
                 star2Threshold: stage.star2ScoreThreshold,
-                star3Threshold: stage.star3ScoreThreshold,
                 noMiss: missCount == 0
             )
         }

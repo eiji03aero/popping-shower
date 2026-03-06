@@ -27,7 +27,23 @@
       "Bash(git mv task_backlog.md docs/tasks/backlog.md)",
       "Bash(git mv task_wip_template.md docs/tasks/wip_template.md)",
       "Bash(git rm task_archive.md)",
-      "Bash(git rm -f task_archive.md)"
+      "Bash(git rm -f task_archive.md)",
+      "Bash(python3 -c \"from PIL import Image; print\\(''PIL OK''\\)\")",
+      "Bash(pip3 list)",
+      "Bash(sips --help)",
+      "Bash(python3 -c \"import struct, zlib; print\\(''struct+zlib OK''\\)\")",
+      "Bash(python3 -c \":*)",
+      "Bash(python3 tools/generate_icons.py)",
+      "Bash(python3 -c \"import wave, struct, math; print\\(''wave OK''\\)\")",
+      "Bash(ffmpeg -version)",
+      "Bash(python3 -c \"import pydub; print\\(''pydub OK''\\)\")",
+      "Bash(python3 -c \"import numpy; print\\(''numpy OK''\\)\")",
+      "Bash(python3:*)",
+      "Bash(lame --version)",
+      "Bash(lame -b 128 /tmp/incorrect.wav /Users/eijiosakabe/Projects/popping-shower/PoppingShower/PoppingShower/Resources/Sounds/incorrect.mp3)",
+      "Bash(say --help)",
+      "Bash(xcodebuild -project PoppingShower/PoppingShower.xcodeproj -scheme PoppingShower -destination 'platform=iOS Simulator,name=iPhone 15 Pro' -configuration Debug build)",
+      "Bash(xcodebuild -project PoppingShower/PoppingShower.xcodeproj -scheme PoppingShower -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -configuration Debug build)"
     ]
   }
 }

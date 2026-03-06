@@ -100,7 +100,7 @@ PoppingShower/
 │   │   │   ├── BubbleGenerator.swift   # [✅] プレースホルダー作成済み
 │   │   │   ├── ScoreCalculator.swift   # [✅] プレースホルダー作成済み
 │   │   │   └── CollisionDetector.swift # [✅] プレースホルダー作成済み
-│   │   ├── AudioService.swift           # [✅] プレースホルダー作成済み
+│   │   ├── AudioService.swift           # [✅] 実装済み（AVAudioPlayer、playSound、オーディオセッション .ambient、音量フック soundEffectVolume）
 │   │   ├── StorageService.swift         # [✅] プレースホルダー作成済み
 │   │   └── PhotoService.swift           # [✅] プレースホルダー作成済み
 │   ├── Utils/               # [✅] ユーティリティ
@@ -338,3 +338,5 @@ enum AppRoute: Hashable {
 | 2026-02-26 | バージョン管理設定完了、初回コミット実行（fb09f44）、Git設定・ブランチ運用を記録 | ずんだもん |
 | 2026-02-26 | ライブラリ・依存関係調査完了、MVP開発方針決定（サードパーティライブラリゼロ）、Swift Testing採用決定、Xcode 26.2判明 | ずんだもん |
 | 2026-02-28 | ナビゲーション設計を追記（NavigationStack、AppRoute、画面遷移パターン） | Claude |
+| 2026-02-28 | AudioService 実装完了（AVAudioPlayer、playSound、オーディオセッション .ambient、音量フック soundEffectVolume） | Claude |
+| 2026-02-28 | 関連ドキュメント更新（06_sound_spec、01_technical_design） | Claude |

@@ -4,6 +4,7 @@ import SwiftUI
 struct ColorNumberModeView: View {
     @StateObject private var viewModel: GameViewModel
     @Environment(\.dismiss) private var dismiss
+    @State private var showResult = false
 
     init(stage: Stage = Stage.colorNumberLevel1Stages[0]) {
         _viewModel = StateObject(wrappedValue: GameViewModel(stage: stage))
@@ -52,9 +53,30 @@ struct ColorNumberModeView: View {
         .background(AppColors.backgroundBase)
         .navigationTitle("色と数モード")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented: $showResult) {
+            ResultView(
+                stage: viewModel.currentStage,
+                score: viewModel.score,
+                stars: viewModel.finalStars,
+                onPlayAgain: {
+                    viewModel.resetGame()
+                },
+                onNextStage: { nextStage in
+                    viewModel.loadStage(nextStage)
+                }
+            )
+        }
+        .onChange(of: viewModel.gameState) { _, newState in
+            if newState == .completed {
+                // SparkleEffect を少し見せてから ResultView に遷移
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    showResult = true
+                }
+            }
+        }
         .overlay {
-            if viewModel.gameState == .completed {
-                clearOverlay
+            if viewModel.gameState == .completed && !showResult {
+                sparkleOnlyOverlay
             }
         }
     }
@@ -93,30 +115,18 @@ struct ColorNumberModeView: View {
         .padding()
     }
 
-    private var clearOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.4)
-                .ignoresSafeArea()
-            VStack(spacing: 24) {
-                Text("クリア！")
-                    .font(.largeTitle)
-                    .bold()
-                Text(String(repeating: "★", count: viewModel.finalStars) + String(repeating: "☆", count: 3 - viewModel.finalStars))
-                    .font(.title)
-                Text("スコア: \(viewModel.score)")
-                    .font(.title2)
-                Button("もどる") {
-                    dismiss()
+    /// クリア直後に1秒間だけ表示するSparkleエフェクト
+    private var sparkleOnlyOverlay: some View {
+        SparkleEffectView()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .onAppear {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(150))
+                    AudioService.shared.playSound(named: SoundFiles.sparkle)
                 }
-                .padding()
-                .background(AppColors.accentPrimary)
-                .foregroundStyle(.white)
-                .cornerRadius(12)
             }
-            .padding(40)
-            .background(AppColors.backgroundBase)
-            .cornerRadius(20)
-        }
     }
 }
 

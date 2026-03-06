@@ -17,62 +17,134 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 
 ## 基本エフェクト
 
-### 1. バブル破裂エフェクト
+### 1. バブルアニメーション・エフェクト
 
-#### 通常破裂（正解時）
+#### 出現アニメーション（BubbleAppearAnimation）
+
+**実装済み（MVP版）**: BubbleView + GameConstants.bubbleAppearDuration
+
+```
+名前: BubbleAppearAnimation
+対象: バブル全体（BubbleView）
+トリガー: バブル生成時
+
+パラメータ:
+- 時間: 300ms
+- イージング: easeOut
+- scale: 0 → 1.0
+- opacity: 0 → 1.0
+- ふわふわ開始タイミング: 出現アニメーション完了（300ms後）
+```
+
+#### ふわふわアニメーション（BubbleFloatAnimation）
+
+```
+名前: BubbleFloatAnimation
+対象: バブル全体（BubbleView）
+タイミング: 出現アニメーション完了後、破裂まで継続
+
+パラメータ:
+- 上下変動幅（offset Y）: ±6pt
+- 左右変動幅（offset X）: ±3pt
+- 1サイクル時間: 2.0〜3.0秒（バブルごとにランダム）
+- イージング: .easeInOut
+- 繰り返し: .repeatForever(autoreverses: true)
+- 開始遅延: 0〜1.0秒（バブルIDシードのランダム）
+- 微回転（オプション）: ±3度、2.5〜4.0秒サイクル
+```
+
+#### 通常破裂（正解時）: BubbleBurstEffect
 
 **実装済み（MVP版）**: BubbleView + GameConstants.bubblePopDuration
 - バブル本体: scale(1) → scale(0) + opacity(0)、200ms
-- 出現時: scale(0) → scale(1)、300ms（bubbleAppearDuration）
 
 ```
-名前: BubbleBurstEffect（仕様・将来拡張用）
+名前: BubbleBurstEffect（仕様確定）
 トリガー: バブルタップ時
 
-アニメーション:
-1. バブル本体
-   - 0ms: scale(1.0)
-   - 100ms: scale(1.2)
-   - 300ms: scale(0) + opacity(0)
+タイムライン（合計 400ms）:
 
-2. パーティクル（8個）
-   - 発射方向: 8方向（45度刻み）
-   - 初速: 100pt/s
-   - 減速: 徐々に減速
-   - 寿命: 500ms
-   - サイズ: 4〜8pt
-   - 形状: 円または星
-   - カラー: バブルと同色
-   - opacity: 1.0 → 0.0
+バブル本体:
+  0〜100ms:   scale(1.0) → scale(1.15)  easeOut（膨らむ）
+  100〜300ms: scale(1.15) → scale(0)   easeIn（消える）
+  opacity:    100ms〜 で 1.0 → 0.0
 
-3. リング波紋
-   - 0ms: scale(0.8) + opacity(0.8)
-   - 400ms: scale(2.0) + opacity(0)
-   - 線の太さ: 2pt
-   - カラー: バブルと同色（薄め）
+パーティクル（8個）:
+  発射タイミング: 100ms
+  発射方向: 0°/45°/90°/135°/180°/225°/270°/315°（8方向均等）
+  発射距離: 30〜50pt（ランダム）
+  形状: Circle
+  サイズ: 5〜8pt（ランダム）
+  カラー: バブルと同色
+  アニメーション（300ms、easeOut）:
+    0ms:   scale(0) + opacity(1.0) + offset(0, 0)
+    300ms: scale(1.0) + opacity(0) + offset(発射距離)
 
-エフェクト合計時間: 500ms
+リング波紋:
+  発生タイミング: 0ms（タップ直後）
+  開始: scale(0.8) + opacity(0.6)
+  終了: scale(2.0) + opacity(0)
+  時間: 400ms  easeOut
+  線幅: 2pt
+  カラー: バブルと同色 opacity 0.5
 ```
 
-#### 不正解時
+#### フリープレイモードのバブル復活アニメーション（実装済み・TASK-025）
+
+**概要**: フリープレイモードでバブルをタップすると、pop後に自動で復活するエンドレスループを実現する。
+
+**ステート遷移フロー**
+
 ```
-名前: BubbleWrongEffect
+.visible（タップ待ち）
+  ↓ タップ
+  withAnimation(.easeOut) で .popping に遷移
+  ↓ GameConstants.bubblePopDuration（200ms）後
+  .hidden（非表示）
+  ↓ 0.2秒後
+  withAnimation(.easeIn) で .visible に復活
+  ↓
+.visible（タップ待ちに戻る） → ループ
+```
+
+**View 再生成による出現アニメーション発火の仕組み**
+
+```swift
+// MusicModeView.swift
+BubbleView(bubble: bubble, label: viewModel.noteLabel(for: bubble))
+    .id("\(bubble.id)-\(bubble.state)")  // ← state が変化するたびに View を再生成
+```
+
+- `.id()` に `bubble.state` を含めることで、`state` が `.hidden` → `.visible` に変化した際に SwiftUI が View を破棄して再生成する
+- 再生成された `BubbleView` は `BubbleAppearAnimation`（scale 0→1、easeOut、300ms）を最初から再生する
+- これにより「pop後に新しいバブルがふわっと出現する」演出が実現される
+
+**アニメーションパラメータまとめ**
+
+| フェーズ | アニメーション | イージング | 時間 |
+|---------|--------------|-----------|------|
+| pop（破裂） | scale 1.0 → 0、opacity 1.0 → 0 | easeOut | 200ms（bubblePopDuration） |
+| hidden（待機） | なし（非表示） | - | 200ms |
+| 復活（出現） | scale 0 → 1.0、opacity 0 → 1.0 | easeIn（出現）→ easeOut（BubbleAppearAnimation） | 300ms |
+
+#### 不正解時: BubbleWrongEffect
+
+```
+名前: BubbleWrongEffect（仕様確定）
 トリガー: 間違ったバブルタップ時
 
-アニメーション:
-1. バブル本体
-   - 0ms: scale(1.0)
-   - 100ms: scale(0.95)（少し縮む）
-   - 200ms: scale(1.0)（戻る）
-   - opacity: 維持（破裂しない）
+タイムライン（合計 350ms）:
+  0ms:    offset x=0、rotation=0°
+  70ms:   offset x=+8pt、rotation=+3°
+  140ms:  offset x=-8pt、rotation=-3°
+  210ms:  offset x=+5pt、rotation=+2°
+  280ms:  offset x=-5pt、rotation=-2°
+  350ms:  offset x=0、rotation=0°（元の位置に戻る）
 
-2. 揺れアニメーション
-   - 左右に軽く揺れる
-   - 振幅: ±5pt
-   - 回数: 2往復
-
-エフェクト合計時間: 300ms
-備考: バブルは残る
+補助エフェクト:
+  - 縮小: scale 1.0→0.95→1.0（100ms）
+  - 色変化: brightness(-0.1) を一瞬付与（100ms）
+  - バブルは破裂しない（state は .visible のまま）
 ```
 
 ---
@@ -81,7 +153,22 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 
 ### 2. スター出現エフェクト
 
-#### スター1つ
+#### 実装済み（ResultView）
+```
+アニメーション種別: interpolatingSpring(stiffness: 300, damping: 15)
+
+タイミング（表示開始からの経過時間）:
+- 1つ目スター: 400ms
+- 2つ目スター: +200ms（合計 600ms）
+- 3つ目スター: +200ms（合計 800ms）
+
+スターの状態別パラメータ:
+- 点灯スター: scaleEffect 1.0、カラー .yellow
+- 消灯スター: scaleEffect 0.8、カラー .gray.opacity(0.3)
+- フォントサイズ: 48pt
+```
+
+#### スター1つ（仕様・将来拡張用）
 ```
 名前: StarAppearEffect
 トリガー: 結果画面表示時
@@ -127,6 +214,35 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 キラキラ: 豪華（30個）
 光: スターが強く光る（強めのglow）
 特殊: 後述の「虹色エフェクト」追加
+```
+
+---
+
+## 写真フレームエフェクト
+
+### 実装済み（ResultView）
+
+```
+スター数別フレームデザイン:
+
+★3（ゴールドフレーム）:
+  - フレームカラー: #FFC700
+  - 線幅: 4pt
+  - 形状: RoundedRectangle
+
+★2（シルバーフレーム）:
+  - フレームカラー: #C0C0C0
+  - 線幅: 2pt
+  - 形状: RoundedRectangle
+
+★1（アクセントカラー）:
+  - フレームカラー: アプリアクセントカラー
+  - 線幅: 2pt
+  - 形状: RoundedRectangle
+
+フェードインアニメーション:
+- 開始タイミング: スター3つ目表示から +200ms（合計 1000ms）
+- アニメーション: opacity(0) → opacity(1.0)、easeIn
 ```
 
 ---
@@ -225,6 +341,14 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 ### 4. キラキラエフェクト
 
 #### 基本キラキラ
+
+**実装済み（MVP版）**: SparkleEffectView（Components/SparkleEffectView.swift）
+- パーティクル: 18個、SF Symbol "sparkles"
+- カラー: ゴールド(#FFC700)、明るい黄(#FFE66D)、白
+- アニメーション: scale(0)→1.0 (250ms easeOut)
+- 配置: クリアオーバーレイ内、ランダム位置
+- トリガー: クリア表示時、sparkle.mp3 は 150ms 遅延で再生
+
 ```
 名前: SparkleEffect
 用途: 汎用的なキラキラ演出
@@ -417,10 +541,12 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 ## 実装チェックリスト
 
 ### バブル関連
-- [ ] バブル破裂エフェクト（正解）
-- [ ] バブル破裂エフェクト（不正解）
-- [ ] パーティクル飛散
-- [ ] 波紋エフェクト
+- [x] 出現アニメーション（実装済み・仕様確定）
+- [ ] ふわふわアニメーション（仕様確定、要実装）
+- [ ] バブル破裂エフェクト・正解時（仕様確定、要実装）
+- [ ] バブル破裂エフェクト・不正解時（仕様確定、要実装）
+- [ ] パーティクル飛散（仕様確定、要実装）
+- [ ] 波紋エフェクト（仕様確定、要実装）
 
 ### スター関連
 - [ ] スター出現アニメーション
@@ -435,7 +561,7 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 - [ ] ゴージャスフレーム（★3）
 
 ### 特殊エフェクト
-- [ ] キラキラエフェクト
+- [x] キラキラエフェクト（MVP版: SparkleEffectView）
 - [ ] 虹色キラキラ
 - [ ] 花吹雪エフェクト
 
@@ -449,5 +575,9 @@ Popping Showerで使用する視覚エフェクトの詳細仕様
 ## 更新履歴
 | 日付 | 内容 | 担当 |
 |------|------|------|
+| 2026-03-06 | フリープレイのバブル復活アニメーション仕様を追記（ステート遷移・.id()による View 再生成・パラメータ一覧） | Claude |
+| 2026-03-02 | バブルアニメーション仕様（ふわふわ・破裂・不正解揺れ・出現）を確定、実装チェックリスト更新 | Claude |
+| 2026-03-01 | スター出現エフェクト・写真フレームエフェクトのパラメータを追記 | Claude |
+| 2026-02-28 | キラキラエフェクト（MVP版）SparkleEffectView の実装内容を追記、実装チェックリストを更新 | Claude |
 | 2026-02-28 | バブル破裂・出現アニメーションの実装パラメータを追記 | Claude |
 | YYYY-MM-DD | 初版作成 | - |

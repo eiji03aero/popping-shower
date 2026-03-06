@@ -3,8 +3,11 @@ import Foundation
 /// サウンドファイル名定数
 /// アプリ全体で使用する音声ファイル名を定義
 enum SoundFiles {
-    // TODO: 効果音のファイル名
-    static let bubblePop = "bubble_pop"
+    // バブル関連（spec: 06_sound_spec.md）
+    static let bubblePopCorrect = "bubble_pop_correct"
+    static let bubblePopWrong = "bubble_pop_wrong"
+
+    // 効果音
     static let correct = "correct"
     static let incorrect = "incorrect"
     static let applause = "applause"

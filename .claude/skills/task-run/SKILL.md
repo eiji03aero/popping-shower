@@ -28,6 +28,8 @@ Skill tool で task-start スキルを呼び出すのだ：
 Skill("task-start", args="{args}")
 ```
 
+- **argsにキーワードや概要が渡された場合**: task-start が backlog.md から該当タスクを検索して選択する
+- **argsが空または未指定の場合**: task-start が backlog.md の先頭タスクを選択する
 - task-start スキルが docs/tasks/active/[number]-[slug].md を作成し、ユーザー承認を取る
 - ユーザーが承認したら、ステップ2に進む
 

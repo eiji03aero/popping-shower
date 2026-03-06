@@ -22,20 +22,30 @@ final class ScoreCalculator {
         return max(0, score)
     }
 
+    /// パターンモードのスコアを計算する
+    /// - Parameter missCount: 不正解数
+    /// - Returns: 合計スコア（完成50点 + ノーミスボーナス100点）
+    func calculatePatternScore(missCount: Int) -> Int {
+        var score = 50  // パターン完成基本点
+        if missCount == 0 {
+            score += 100  // ノーミスボーナス
+        }
+        return score
+    }
+
     /// スター数を計算する（色と数モード用）
     /// - Parameters:
     ///   - score: 獲得スコア
-    ///   - star2Threshold: ★2の閾値（ステージ定義から）
-    ///   - star3Threshold: ★3の閾値（ステージ定義から）
+    ///   - star2Threshold: ★2の閾値（ミスあり時の高スコア基準）
     ///   - noMiss: ノーミスかどうか
     /// - Returns: 1〜3
+    /// - Note: ★3はノーミスクリアで獲得。★2はミスありでstar2Threshold以上。★1はそれ以外。
     func calculateStars(
         score: Int,
         star2Threshold: Int,
-        star3Threshold: Int,
         noMiss: Bool
     ) -> Int {
-        if noMiss && score >= star3Threshold {
+        if noMiss {
             return 3
         }
         if score >= star2Threshold {

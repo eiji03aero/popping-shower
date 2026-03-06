@@ -16,6 +16,6 @@ enum AppRoute: Hashable {
     case patternMode
     /// 音階バブルモード
     case musicMode
-    /// 結果画面（スコアを渡す、後続タスクで利用）
-    case result
+    /// 結果画面（ステージ・スコア・スター数を渡す）
+    case result(stage: Stage, score: Int, stars: Int)
 }

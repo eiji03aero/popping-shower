@@ -24,7 +24,8 @@ final class BubbleGenerator {
         let variance = GameConstants.bubbleSizeVariance
 
         let usableRect = bounds.insetBy(dx: padding, dy: padding)
-        var positions: [CGPoint] = []
+        // 位置とサイズを同時に保持することで、重複チェックとバブル生成で同じ値を使う
+        var placements: [(position: CGPoint, size: CGFloat)] = []
         let maxAttempts = 500
 
         for _ in 0..<stage.totalBubbles {
@@ -35,8 +36,8 @@ final class BubbleGenerator {
                 let candidate = CGPoint(x: x, y: y)
 
                 let size = baseSize + CGFloat.random(in: -variance...variance)
-                if !overlaps(candidate, size: size, with: positions, minSpacing: minSpacing) {
-                    positions.append(candidate)
+                if !overlaps(candidate, size: size, with: placements, minSpacing: minSpacing) {
+                    placements.append((position: candidate, size: size))
                     found = true
                     break
                 }
@@ -45,19 +46,20 @@ final class BubbleGenerator {
                 // フォールバック: 重複を許容して配置
                 let x = CGFloat.random(in: usableRect.minX...usableRect.maxX)
                 let y = CGFloat.random(in: usableRect.minY...usableRect.maxY)
-                positions.append(CGPoint(x: x, y: y))
+                let size = baseSize + CGFloat.random(in: -variance...variance)
+                placements.append((position: CGPoint(x: x, y: y), size: size))
             }
         }
 
         var bubbles: [Bubble] = []
         for (i, color) in colorQueue.enumerated() {
-            guard i < positions.count else { break }
-            let pos = positions[i]
-            let size = baseSize + CGFloat.random(in: -variance...variance)
+            guard i < placements.count else { break }
+            // 位置決定時に計算済みのサイズをそのまま使う（二重計算を排除）
+            let placement = placements[i]
             let bubble = Bubble(
                 color: color,
-                position: pos,
-                size: size,
+                position: placement.position,
+                size: placement.size,
                 state: .visible,
                 scale: 0,
                 opacity: 0
@@ -67,18 +69,18 @@ final class BubbleGenerator {
         return bubbles
     }
 
-    /// 既存位置との重複をチェック（既存は baseSize で近似）
+    /// 既存位置との重複をチェック（各バブルの実際のサイズを使用）
     private func overlaps(
         _ point: CGPoint,
         size: CGFloat,
-        with existing: [CGPoint],
+        with existing: [(position: CGPoint, size: CGFloat)],
         minSpacing: CGFloat
     ) -> Bool {
         let myRadius = size / 2 + minSpacing / 2
-        let existingRadius = GameConstants.bubbleSize / 2 + minSpacing / 2
-        for existingPoint in existing {
-            let dx = point.x - existingPoint.x
-            let dy = point.y - existingPoint.y
+        for existingPlacement in existing {
+            let existingRadius = existingPlacement.size / 2 + minSpacing / 2
+            let dx = point.x - existingPlacement.position.x
+            let dy = point.y - existingPlacement.position.y
             let distSq = dx * dx + dy * dy
             let minDistSq = (myRadius + existingRadius) * (myRadius + existingRadius)
             if distSq < minDistSq {
